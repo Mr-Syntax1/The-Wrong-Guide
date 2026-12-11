@@ -10,7 +10,7 @@ import { useTranslations } from "next-intl";
 import { getGameConfig } from "@/config/game";
 
 const mediaCategories = [
-  { id: "screenshots", key: "screenshots", icon: Image, count: 8 },
+  { id: "screenshots", key: "screenshots", icon: Image, count: 11 },
   { id: "gameplay", key: "gameplay", icon: Video, count: 3 },
   { id: "concept-art", key: "conceptArt", icon: Layers, count: 6 },
 ];
@@ -27,11 +27,11 @@ export function Media({ locale }: MediaProps) {
   const filteredItems = activeCategory === "all"
     ? mediaItems
     : mediaItems.filter((item) => {
-        if (activeCategory === "screenshots") return item.id.startsWith("scr-");
-        if (activeCategory === "gameplay") return item.id.startsWith("gp-");
-        if (activeCategory === "concept-art") return item.id.startsWith("ca-");
-        return true;
-      });
+      if (activeCategory === "screenshots") return item.id.startsWith("scr-");
+      if (activeCategory === "gameplay") return item.id.startsWith("gp-");
+      if (activeCategory === "concept-art") return item.id.startsWith("ca-");
+      return true;
+    });
 
   return (
     <section id="media" className="relative" aria-labelledby="media-heading">
