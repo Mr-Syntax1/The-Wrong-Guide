@@ -375,8 +375,8 @@ interface YouTubeModalProps {
 interface YouTubePlayerInstance {
   destroy: () => void;
   playVideo: () => void;
-  setPlaybackQuality: (quality: string) => void;
-  setPlaybackQualityRange: (minQuality: string, maxQuality: string) => void;
+  setPlaybackQuality?: (quality: string) => void;
+  setPlaybackQualityRange?: (minQuality: string, maxQuality: string) => void;
 }
 
 interface YouTubePlayerEvent {
@@ -468,8 +468,8 @@ function YouTubeModalContent({
     const applyDefaultQuality = (player: YouTubePlayerInstance) => {
       if (defaultQualityApplied) return;
       defaultQualityApplied = true;
-      player.setPlaybackQualityRange("hd720", "hd720");
-      player.setPlaybackQuality("hd720");
+      player.setPlaybackQualityRange?.("hd720", "hd720");
+      player.setPlaybackQuality?.("hd720");
     };
 
     loadYouTubeApi().then((YT) => {
