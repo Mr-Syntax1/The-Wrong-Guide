@@ -372,7 +372,67 @@ interface YouTubeModalProps {
   watchLabel: string;
 }
 
+interface YouTubePlayerInstance {
+  destroy: () => void;
+  playVideo: () => void;
+  setPlaybackQuality: (quality: string) => void;
+  setPlaybackQualityRange: (minQuality: string, maxQuality: string) => void;
+}
+
+interface YouTubePlayerEvent {
+  target: YouTubePlayerInstance;
+  data?: number;
+}
+
+interface YouTubeNamespace {
+  Player: new (
+    element: HTMLElement,
+    options: {
+      videoId: string;
+      playerVars?: Record<string, string | number>;
+      events?: {
+        onReady?: (event: YouTubePlayerEvent) => void;
+        onStateChange?: (event: YouTubePlayerEvent) => void;
+      };
+    }
+  ) => YouTubePlayerInstance;
+}
+
+declare global {
+  interface Window {
+    YT?: YouTubeNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+let youtubeApiPromise: Promise<YouTubeNamespace> | null = null;
+
+function loadYouTubeApi(): Promise<YouTubeNamespace> {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise((resolve) => {
+    const previousCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      previousCallback?.();
+      resolve(window.YT as YouTubeNamespace);
+    };
+
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  });
+
+  return youtubeApiPromise;
+}
+
 export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchLabel }: YouTubeModalProps) {
+  const playerContainerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<YouTubePlayerInstance | null>(null);
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -387,14 +447,52 @@ export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchL
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
 
-  const params = new URLSearchParams({
-    autoplay: "1",
-    rel: "0",
-    modestbranding: "1",
-    playsinline: "1",
-  });
+    let cancelled = false;
+    let defaultQualityApplied = false;
+
+    loadYouTubeApi().then((YT) => {
+      if (cancelled || !playerContainerRef.current) return;
+
+      const applyDefaultQuality = (player: YouTubePlayerInstance) => {
+        if (defaultQualityApplied) return;
+        defaultQualityApplied = true;
+        player.setPlaybackQualityRange("hd720", "hd720");
+        player.setPlaybackQuality("hd720");
+      };
+
+      playerRef.current = new YT.Player(playerContainerRef.current, {
+        videoId,
+        playerVars: {
+          autoplay: 1,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+        },
+        events: {
+          onReady: (event) => {
+            applyDefaultQuality(event.target);
+            event.target.playVideo();
+          },
+          onStateChange: (event) => {
+            if (event.data === 1) {
+              applyDefaultQuality(event.target);
+            }
+          },
+        },
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      playerRef.current?.destroy();
+      playerRef.current = null;
+    };
+  }, [isOpen, videoId]);
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -409,15 +507,7 @@ export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchL
           {title}
         </h2>
         <div className="relative flex-1 min-h-0 overflow-hidden rounded-base bg-bg-primary">
-          <iframe
-            key={videoId}
-            src={`https://www.youtube.com/embed/${videoId}?${params.toString()}`}
-            title={title}
-            className="absolute inset-0 w-full h-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+          <div ref={playerContainerRef} className="absolute inset-0 w-full h-full" />
         </div>
         <div className="mt-3 flex justify-end">
           <a
