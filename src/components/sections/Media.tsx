@@ -5,24 +5,34 @@ import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { Gallery } from "@/components/ui/Lightbox";
 import { cn } from "@/lib/utils";
-import { Image, Video, Layers, Grid } from "lucide-react";
+import { Image as ImageIcon, Video, Layers, Grid } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getGameConfig } from "@/config/game";
+import type { GameConfig } from "@/config/game";
 
-const mediaCategories = [
-  { id: "screenshots", key: "screenshots", icon: Image, count: 11 },
-  { id: "gameplay", key: "gameplay", icon: Video, count: 3 },
-  { id: "concept-art", key: "conceptArt", icon: Layers, count: 6 },
+const categoryDefs = [
+  { id: "screenshots", key: "screenshots", icon: ImageIcon },
+  { id: "gameplay", key: "gameplay", icon: Video },
+  { id: "concept-art", key: "conceptArt", icon: Layers },
 ];
 
 interface MediaProps {
-  locale: string;
+  mediaItems: GameConfig["mediaItems"];
 }
 
-export function Media({ locale }: MediaProps) {
+export function Media({ mediaItems }: MediaProps) {
   const [activeCategory, setActiveCategory] = useState("all");
   const t = useTranslations("media");
-  const mediaItems = getGameConfig(locale).mediaItems;
+
+  const mediaCategories = categoryDefs
+    .map((category) => {
+      const count = mediaItems.filter((item) => {
+        if (category.id === "screenshots") return item.id.startsWith("scr-");
+        if (category.id === "gameplay") return item.id.startsWith("gp-");
+        return item.id.startsWith("ca-");
+      }).length;
+      return { ...category, count };
+    })
+    .filter((category) => category.count > 0);
 
   const filteredItems = activeCategory === "all"
     ? mediaItems
@@ -102,7 +112,7 @@ export function Media({ locale }: MediaProps) {
           {filteredItems.length === 0 && (
             <div className="text-center py-20">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-bg-tertiary text-fg-tertiary mb-4">
-                <Image className="w-8 h-8" alt="" aria-hidden="true" />
+                <ImageIcon className="w-8 h-8" aria-hidden="true" />
               </div>
               <h3 className="font-display font-semibold text-xl text-fg-primary mb-2">No media available</h3>
               <p className="text-fg-secondary">Media for this category will be added soon.</p>

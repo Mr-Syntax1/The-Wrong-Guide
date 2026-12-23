@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { getGameConfig } from "@/config/game";
+import type { GameConfig } from "@/config/game";
 import {
   BookOpen,
   User,
@@ -22,12 +22,12 @@ const featureIcons = {
 };
 
 interface FeaturesProps {
-  locale: string;
+  features: GameConfig["features"];
+  coreDesign: GameConfig["coreDesign"];
 }
 
-export function Features({ locale }: FeaturesProps) {
+export function Features({ features, coreDesign }: FeaturesProps) {
   const t = useTranslations("features");
-  const { features, coreDesign } = getGameConfig(locale);
 
   return (
     <section id="features" className="relative" aria-labelledby="features-heading">

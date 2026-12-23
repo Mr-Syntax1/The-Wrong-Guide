@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
 import { Menu, X } from "lucide-react";
-import { gameConfig } from "@/config/game";
+import { siteConfig } from "@/config/site";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
@@ -19,11 +19,7 @@ const navigation = [
   { key: "pressKit", href: "/press-kit" },
 ];
 
-interface NavbarProps {
-  locale: string;
-}
-
-export function Navbar({ locale: _locale }: NavbarProps) {
+export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -55,7 +51,7 @@ export function Navbar({ locale: _locale }: NavbarProps) {
             <Link
               href="/"
               className="font-display font-bold text-xl md:text-2xl text-fg-primary tracking-tight hover:opacity-80 transition-opacity"
-              aria-label={`${gameConfig.title} - Home`}
+              aria-label={`${siteConfig.title} - Home`}
             >
               THE WRONG GUIDE
             </Link>
@@ -93,8 +89,8 @@ export function Navbar({ locale: _locale }: NavbarProps) {
             {/* Desktop actions */}
             <div className="hidden lg:flex items-center gap-3">
               <LanguageSwitcher />
-              <Link
-                href={gameConfig.steamUrl}
+              <a
+                href={siteConfig.steamUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -105,7 +101,7 @@ export function Navbar({ locale: _locale }: NavbarProps) {
                 >
                   {t("wishlist")}
                 </Button>
-              </Link>
+              </a>
             </div>
 
             {/* Mobile actions: LanguageSwitcher + hamburger */}
@@ -164,8 +160,8 @@ export function Navbar({ locale: _locale }: NavbarProps) {
 
               {/* Steam CTA — بدون LanguageSwitcher */}
               <div className="pt-4 border-t border-border-primary">
-                <Link
-                  href={gameConfig.steamUrl}
+                <a
+                  href={siteConfig.steamUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -176,7 +172,7 @@ export function Navbar({ locale: _locale }: NavbarProps) {
                   >
                     {t("wishlist")}
                   </Button>
-                </Link>
+                </a>
               </div>
             </div>
           </div>

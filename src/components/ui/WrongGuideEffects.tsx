@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { getGameConfig } from "@/config/game";
-import { useLocale } from "next-intl";
+import type { GameConfig } from "@/config/game";
 
 type WrongGuideEffect =
   | "text-shift"
@@ -16,33 +15,23 @@ type WrongGuideEffect =
   | "location-drift"
   | "observed-hint";
 
-interface WrongGuideConfig {
-  enabled: boolean;
-  intensity: "subtle" | "moderate" | "strong";
-  minInterval: number;
-  maxInterval: number;
-  effects: WrongGuideEffect[];
-}
+const MIN_INTERVAL = 8000;
+const MAX_INTERVAL = 20000;
+const INITIAL_MIN_DELAY = 30000;
+const INITIAL_MAX_DELAY = 60000;
+const ALL_EFFECTS: WrongGuideEffect[] = [
+  "text-shift",
+  "label-flicker",
+  "nav-shift",
+  "timestamp-drift",
+  "warning-flash",
+  "text-correction",
+  "visual-glitch",
+  "location-drift",
+  "observed-hint",
+];
 
-const DEFAULT_CONFIG: WrongGuideConfig = {
-  enabled: true,
-  intensity: "subtle",
-  minInterval: 8000,
-  maxInterval: 20000,
-  effects: [
-    "text-shift",
-    "label-flicker",
-    "nav-shift",
-    "timestamp-drift",
-    "warning-flash",
-    "text-correction",
-    "visual-glitch",
-    "location-drift",
-    "observed-hint",
-  ],
-};
-
-function getRandomElement<T>(array: T[]): T {
+function getRandomElement<T>(array: readonly T[]): T {
   return array[Math.floor(Math.random() * array.length)];
 }
 
@@ -55,11 +44,9 @@ type EffectData =
   | { original: string; flicker: string }
   | { original: string; drifted: string }
   | { original: string; corrected: string }
-  | { intensity: "subtle" | "moderate" | "strong" }
   | string;
 
-export function WrongGuideEffects({ config = DEFAULT_CONFIG }: { config?: Partial<WrongGuideConfig> }) {
-  const locale = useLocale();
+export function WrongGuideEffects({ effects }: { effects: GameConfig["effects"] }) {
   const {
     textShifts,
     labelFlickers,
@@ -69,103 +56,111 @@ export function WrongGuideEffects({ config = DEFAULT_CONFIG }: { config?: Partia
     textCorrections,
     locationDrifts,
     observedHints,
-  } = getGameConfig(locale).effects;
+  } = effects;
+
   const [activeEffect, setActiveEffect] = useState<WrongGuideEffect | null>(null);
   const [effectData, setEffectData] = useState<EffectData | null>(null);
   const [showWarning, setShowWarning] = useState(false);
   const [warningText, setWarningText] = useState("");
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(false);
-  const triggerEffectRef = useRef<() => void>();
+  const activeEffectRef = useRef<WrongGuideEffect | null>(null);
+  const triggerEffectRef = useRef<() => void>(() => {});
 
   const triggerEffect = useCallback(() => {
-    if (!config.enabled || !mountedRef.current) return;
+    if (!mountedRef.current) return;
 
-    const availableEffects = config.effects.filter((e) => e !== activeEffect);
+    const availableEffects = ALL_EFFECTS.filter((effect) => effect !== activeEffectRef.current);
     if (availableEffects.length === 0) return;
 
     const effect = getRandomElement(availableEffects);
+    activeEffectRef.current = effect;
     setActiveEffect(effect);
+
+    if (clearTimeoutRef.current) clearTimeout(clearTimeoutRef.current);
 
     switch (effect) {
       case "text-shift": {
-        const shift = getRandomElement(textShifts);
-        setEffectData(shift);
-        setTimeout(() => setActiveEffect(null), getRandomInt(3000, 6000));
+        setEffectData(getRandomElement(textShifts));
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(3000, 6000));
         break;
       }
       case "label-flicker": {
-        const flicker = getRandomElement(labelFlickers);
-        setEffectData(flicker);
-        setTimeout(() => setActiveEffect(null), getRandomInt(100, 300));
+        setEffectData(getRandomElement(labelFlickers));
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(100, 300));
         break;
       }
       case "nav-shift": {
-        const shift = getRandomElement(navShifts);
-        setEffectData(shift);
-        setTimeout(() => setActiveEffect(null), getRandomInt(2000, 4000));
+        setEffectData(getRandomElement(navShifts));
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(2000, 4000));
         break;
       }
       case "timestamp-drift": {
-        const drift = getRandomElement(timestampDrifts);
-        setEffectData(drift);
-        setTimeout(() => setActiveEffect(null), getRandomInt(5000, 10000));
+        setEffectData(getRandomElement(timestampDrifts));
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(5000, 10000));
         break;
       }
       case "warning-flash": {
-        const warning = getRandomElement(warningFlashes);
-        setWarningText(warning);
+        setWarningText(getRandomElement(warningFlashes));
         setShowWarning(true);
-        setTimeout(() => setShowWarning(false), getRandomInt(1500, 3000));
+        clearTimeoutRef.current = setTimeout(() => setShowWarning(false), getRandomInt(1500, 3000));
         break;
       }
       case "text-correction": {
-        const correction = getRandomElement(textCorrections);
-        setEffectData(correction);
-        setTimeout(() => setActiveEffect(null), getRandomInt(8000, 15000));
+        setEffectData(getRandomElement(textCorrections));
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(8000, 15000));
         break;
       }
       case "visual-glitch": {
-        setEffectData({ intensity: config.intensity });
-        setTimeout(() => setActiveEffect(null), getRandomInt(50, 200));
+        setEffectData("moderate");
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(50, 200));
         break;
       }
       case "location-drift": {
-        const drift = getRandomElement(locationDrifts);
-        setEffectData(drift);
-        setTimeout(() => setActiveEffect(null), getRandomInt(3000, 6000));
+        setEffectData(getRandomElement(locationDrifts));
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(3000, 6000));
         break;
       }
       case "observed-hint": {
-        const hint = getRandomElement(observedHints);
-        setEffectData(hint);
-        setTimeout(() => setActiveEffect(null), getRandomInt(4000, 8000));
+        setEffectData(getRandomElement(observedHints));
+        clearTimeoutRef.current = setTimeout(() => setActiveEffect(null), getRandomInt(4000, 8000));
         break;
       }
     }
 
-    const nextInterval = getRandomInt(config.minInterval, config.maxInterval);
-    intervalRef.current = setTimeout(() => triggerEffectRef.current?.(), nextInterval);
-  }, [config, activeEffect]);
+    intervalRef.current = setTimeout(
+      () => triggerEffectRef.current(),
+      getRandomInt(MIN_INTERVAL, MAX_INTERVAL)
+    );
+  }, [
+    textShifts,
+    labelFlickers,
+    navShifts,
+    timestampDrifts,
+    warningFlashes,
+    textCorrections,
+    locationDrifts,
+    observedHints,
+  ]);
 
-  // Keep ref updated
   useEffect(() => {
     triggerEffectRef.current = triggerEffect;
   }, [triggerEffect]);
 
-  // Initialize effect timer
   useEffect(() => {
     mountedRef.current = true;
-    const initialDelay = getRandomInt(30000, 60000);
-    intervalRef.current = setTimeout(() => triggerEffectRef.current?.(), initialDelay);
+    intervalRef.current = setTimeout(
+      () => triggerEffectRef.current(),
+      getRandomInt(INITIAL_MIN_DELAY, INITIAL_MAX_DELAY)
+    );
 
     return () => {
       mountedRef.current = false;
       if (intervalRef.current) clearTimeout(intervalRef.current);
+      if (clearTimeoutRef.current) clearTimeout(clearTimeoutRef.current);
     };
   }, []);
-
-  if (!config.enabled) return null;
 
   return (
     <>
@@ -174,8 +169,7 @@ export function WrongGuideEffects({ config = DEFAULT_CONFIG }: { config?: Partia
           className={cn(
             "fixed top-20 left-1/2 -translate-x-1/2 z-[500] px-4 py-2 rounded-base",
             "bg-accent-red/90 text-fg-primary text-xs font-medium tracking-wider uppercase",
-            "animate-in fade-in slide-down-from-top-4 duration-300",
-            "animate-out fade-out slide-up-to-top-4 duration-300"
+            "animate-fade-in"
           )}
           role="alert"
           aria-live="assertive"
@@ -184,13 +178,12 @@ export function WrongGuideEffects({ config = DEFAULT_CONFIG }: { config?: Partia
         </div>
       )}
 
-      {activeEffect === "text-shift" && effectData && (
+      {activeEffect === "text-shift" && effectData && typeof effectData !== "string" && "shifted" in effectData && (
         <div
           className={cn(
             "fixed bottom-20 left-1/2 -translate-x-1/2 z-[500] px-4 py-2 rounded-base",
             "bg-bg-primary/95 backdrop-blur-sm border border-accent-red/30",
-            "text-fg-secondary text-sm animate-in fade-in duration-500",
-            "animate-out fade-out duration-500"
+            "text-fg-secondary text-sm animate-fade-in"
           )}
           aria-live="polite"
         >
@@ -199,13 +192,12 @@ export function WrongGuideEffects({ config = DEFAULT_CONFIG }: { config?: Partia
         </div>
       )}
 
-      {activeEffect === "text-correction" && effectData && (
+      {activeEffect === "text-correction" && effectData && typeof effectData !== "string" && "corrected" in effectData && (
         <div
           className={cn(
             "fixed bottom-20 left-1/2 -translate-x-1/2 z-[500] max-w-md px-4 py-3 rounded-base",
             "bg-bg-primary/95 backdrop-blur-sm border border-accent-red/30",
-            "text-fg-secondary text-sm animate-in fade-in slide-up-from-bottom-4 duration-500",
-            "animate-out fade-out slide-down-to-bottom-4 duration-500"
+            "text-fg-secondary text-sm animate-fade-in"
           )}
           aria-live="polite"
         >
@@ -214,117 +206,18 @@ export function WrongGuideEffects({ config = DEFAULT_CONFIG }: { config?: Partia
         </div>
       )}
 
-      {activeEffect === "observed-hint" && effectData && (
+      {activeEffect === "observed-hint" && effectData && typeof effectData === "string" && (
         <div
           className={cn(
             "fixed top-24 right-6 z-[500] max-w-xs px-3 py-2 rounded-base",
             "bg-bg-primary/95 backdrop-blur-sm border border-border-primary",
-            "text-fg-tertiary text-xs animate-in fade-in slide-in-from-right-4 duration-500",
-            "animate-out fade-out slide-out-to-right-4 duration-500"
+            "text-fg-tertiary text-xs animate-fade-in"
           )}
           aria-live="polite"
         >
           {effectData}
         </div>
       )}
-
-      <style jsx global>{`
-        @keyframes glitch-flicker {
-          0% { opacity: 1; }
-          50% { opacity: 0.3; }
-          100% { opacity: 1; }
-        }
-        .wrong-guide-glitch {
-          animation: glitch-flicker 0.1s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .wrong-guide-glitch {
-            animation: none;
-          }
-        }
-      `}</style>
     </>
-  );
-}
-
-export function WrongGuideText({
-  children,
-  className,
-  effect = "text-shift",
-}: {
-  children: React.ReactNode;
-  className?: string;
-  effect?: "text-shift" | "label-flicker" | "nav-shift" | "location-drift";
-}) {
-  const [isShifted, setIsShifted] = useState(false);
-  const [shiftedText, setShiftedText] = useState("");
-  const locale = useLocale();
-  const { textShifts, labelFlickers, navShifts, locationDrifts } = getGameConfig(locale).effects;
-  const originalText = typeof children === "string" ? children : "";
-
-  useEffect(() => {
-    if (!originalText) return;
-    const interval = setInterval(() => {
-      if (Math.random() < 0.001) {
-        const shifts = {
-          "text-shift": textShifts,
-          "label-flicker": labelFlickers,
-          "nav-shift": navShifts,
-          "location-drift": locationDrifts,
-        };
-        const match = shifts[effect].find((s) => s.original === originalText || s.flicker === originalText);
-        if (match) {
-          setShiftedText(effect === "label-flicker" ? match.flicker : match.shifted);
-          setIsShifted(true);
-          setTimeout(() => setIsShifted(false), getRandomInt(500, 3000));
-        }
-      }
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [originalText, effect]);
-
-  return (
-    <span className={cn(className)}>
-      {isShifted && shiftedText ? (
-        <>
-          <span className="line-through text-accent-red/50">{originalText}</span>
-          <span className="ml-1 text-accent-red">{shiftedText}</span>
-        </>
-      ) : (
-        originalText
-      )}
-    </span>
-  );
-}
-
-export function WrongGuideObserver() {
-  const [hint, setHint] = useState<string | null>(null);
-  const locale = useLocale();
-  const { observedHints } = getGameConfig(locale).effects;
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (Math.random() < 0.001) {
-        setHint(getRandomElement(observedHints));
-        setTimeout(() => setHint(null), getRandomInt(3000, 6000));
-      }
-    }, 10000);
-    return () => clearInterval(interval);
-  }, []);
-
-  if (!hint) return null;
-
-  return (
-    <div
-      className={cn(
-        "fixed bottom-6 right-6 z-[500] max-w-xs px-3 py-2 rounded-base",
-        "bg-bg-primary/95 backdrop-blur-sm border border-border-primary",
-        "text-fg-tertiary text-xs animate-in fade-in slide-in-from-bottom-4 duration-500",
-        "animate-out fade-out slide-out-to-bottom-4 duration-500"
-      )}
-      aria-live="polite"
-    >
-      {hint}
-    </div>
   );
 }

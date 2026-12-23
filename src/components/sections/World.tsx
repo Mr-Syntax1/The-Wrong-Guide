@@ -4,9 +4,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ResponsiveImage } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { getGameConfig } from "@/config/game";
+import type { GameConfig } from "@/config/game";
 import { MapPin, ChevronLeft, ChevronRight, AlertTriangle, Eye, Maximize2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 const moodColors: Record<string, string> = {
   oppressive: "text-accent-red",
@@ -16,15 +16,15 @@ const moodColors: Record<string, string> = {
 };
 
 interface WorldProps {
-  locale: string;
+  locations: GameConfig["locations"];
+  moods: GameConfig["moods"];
 }
 
-export function World({ locale }: WorldProps) {
+export function World({ locations, moods: moodDescriptions }: WorldProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
   const t = useTranslations("world");
-
-  const { locations, moods: moodDescriptions } = getGameConfig(locale);
+  const locale = useLocale();
   const isRTL = locale === "fa";
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -47,7 +47,7 @@ export function World({ locale }: WorldProps) {
   };
 
   return (
-    <section id="world" className="relative" aria-labelledby="world-heading" dir="ltr">
+    <section id="world" className="relative" aria-labelledby="world-heading">
       <div className="absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute inset-0 bg-linear-to-b from-transparent via-bg-secondary/20 to-transparent" />
       </div>
@@ -101,7 +101,7 @@ export function World({ locale }: WorldProps) {
                       }}
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-bg-primary/80 via-bg-primary/20 to-transparent" />
-                    <div className="absolute inset-0 bg-[radial-linear(ellipse_at_center,_transparent_50%,#030303_100%)]" />
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_50%,#030303_100%)]" />
 
                     <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
                       <div className="max-w-3xl">

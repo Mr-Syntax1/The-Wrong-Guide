@@ -288,14 +288,14 @@ export const gameLocaleContent: GameLocaleContent = {
       "trailer-gameplay.mp4": { name: "ゲームプレイティーザー", description: "生のゲームプレイ映像" },
     },
     screenshotCaptions: {
-      "screenshot-01.webp": "小道 - 未知への第一歩",
-      "screenshot-02.webp": "小屋 - 安全か罠か？",
-      "screenshot-03.webp": "塔 - 霧への登頂",
-      "screenshot-04.webp": "環境パズル - サインを注意深く読め",
-      "screenshot-05.webp": "地下世界 - 表面の下",
-      "screenshot-06.webp": "ガイドの指示 - 従うか？",
-      "screenshot-07.webp": "大気的内部 - 光と影",
-      "screenshot-08.webp": "間違いの瞬間 - 何かが変わった",
+      "screenshot-01.jpg": "小道 - 未知への第一歩",
+      "screenshot-02.jpg": "小屋 - 安全か罠か？",
+      "screenshot-03.jpg": "塔 - 霧への登頂",
+      "screenshot-04.jpg": "環境パズル - サインを注意深く読め",
+      "screenshot-05.jpg": "地下世界 - 表面の下",
+      "screenshot-06.jpg": "ガイドの指示 - 従うか？",
+      "screenshot-07.jpg": "大気的内部 - 光と影",
+      "screenshot-08.jpg": "間違いの瞬間 - 何かが変わった",
     },
     conceptCaptions: {
       "concept-01.webp": "初期小道環境コンセプト",
@@ -396,4 +396,3 @@ export const gameLocaleContent: GameLocaleContent = {
   },
 };
 
-export type GameLocaleContent = typeof gameLocaleContent;

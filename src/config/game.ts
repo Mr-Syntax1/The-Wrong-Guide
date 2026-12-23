@@ -1,20 +1,21 @@
-import { gameLocaleContent as enContent } from "./game.en";
+import { gameLocaleContent as enContent, type GameLocaleContent } from "./game.en";
 import { gameLocaleContent as faContent } from "./game.fa";
 import { gameLocaleContent as trContent } from "./game.tr";
 import { gameLocaleContent as jaContent } from "./game.ja";
 import { gameLocaleContent as ruContent } from "./game.ru";
+import { siteConfig } from "./site";
 
-const localeContents = {
+export type GameLocale = "en" | "fa" | "tr" | "ja" | "ru";
+
+const localeContents: Record<GameLocale, GameLocaleContent> = {
   en: enContent,
   fa: faContent,
   tr: trContent,
   ja: jaContent,
   ru: ruContent,
-} as const;
+};
 
-export type GameLocale = keyof typeof localeContents;
-
-export function getLocaleContent(locale: string) {
+export function getLocaleContent(locale: string): GameLocaleContent {
   if (locale === "fa" || locale === "tr" || locale === "ja" || locale === "ru") {
     return localeContents[locale];
   }
@@ -59,12 +60,6 @@ const baseLocations = [
 ] as const;
 
 const baseNews = [
-  // {
-  //   id: "steam-page-live",
-  //   date: "2026-10-15",
-  //   image: "/images/news/steam-page.webp",
-  //   slug: "steam-page-live",
-  // },
   {
     id: "first-trailer",
     date: "2026-10-09",
@@ -74,166 +69,67 @@ const baseNews = [
   {
     id: "devlog-1",
     date: "2026-09-21",
-    image: "/images/news/devlog-1.webp",
+    image: "/images/concept-art/concept-04.webp",
     slug: "devlog-1-concept",
   },
   {
     id: "publisher-announcement",
     date: "2026-09-05",
-    image: "/images/news/publisher.webp",
+    image: "/images/concept-art/concept-05.webp",
     slug: "publisher-announcement",
   },
 ] as const;
 
-const baseMediaItems = [
-  {
-    id: "scr-1",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-01.jpg",
-    thumbnail: "/images/screenshots/screenshot-01.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-2",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-02.jpg",
-    thumbnail: "/images/screenshots/screenshot-02.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-3",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-03.jpg",
-    thumbnail: "/images/screenshots/screenshot-03.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-4",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-04.jpg",
-    thumbnail: "/images/screenshots/screenshot-04.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-5",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-05.jpg",
-    thumbnail: "/images/screenshots/screenshot-05.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-6",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-06.jpg",
-    thumbnail: "/images/screenshots/screenshot-06.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-7",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-07.jpg",
-    thumbnail: "/images/screenshots/screenshot-07.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-8",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-08.jpg",
-    thumbnail: "/images/screenshots/screenshot-08.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "scr-9",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-09.jpg",
-    thumbnail: "/images/screenshots/screenshot-09.jpg",
-    width: 1920,
-    height: 1080,
-  },
-    {
-    id: "scr-10",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-10.jpg",
-    thumbnail: "/images/screenshots/screenshot-10.jpg",
-    width: 1920,
-    height: 1080,
-  },
-    {
-    id: "scr-11",
-    type: "image" as const,
-    src: "/images/screenshots/screenshot-11.jpg",
-    thumbnail: "/images/screenshots/screenshot-11.jpg",
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: "gp-1",
-    type: "video" as const,
-    src: "/videos/gameplay-01.mp4",
-    thumbnail: "/images/gameplay/thumb-gp-04.webp",
-    width: 1920,
-    height: 1080,
-  },
+const baseConceptArt = [
+  { file: "concept-01.webp", width: 1344, height: 768 },
+  { file: "concept-02.webp", width: 1024, height: 434 },
+  { file: "concept-03.webp", width: 1344, height: 768 },
+  { file: "concept-04.webp", width: 1344, height: 768 },
+  { file: "concept-05.webp", width: 1024, height: 1024 },
+  { file: "concept-06.webp", width: 1024, height: 1024 },
 ] as const;
 
+const screenshotDimensions = [
+  [1280, 565],
+  [1280, 561],
+  [1280, 554],
+  [1100, 478],
+  [1280, 569],
+  [1280, 719],
+  [1280, 719],
+  [1280, 561],
+  [1280, 562],
+  [1097, 481],
+  [1280, 639],
+] as const;
+
+const baseScreenshots = screenshotDimensions.map(([width, height], index) => {
+  const file = `screenshot-${String(index + 1).padStart(2, "0")}.jpg`;
+  const src = `/images/screenshots/${file}`;
+  return {
+    id: `scr-${index + 1}`,
+    type: "image" as const,
+    src,
+    thumbnail: src,
+    width,
+    height,
+  };
+});
+
 const basePressKit = {
-  logos: [
-    { file: "logo-horizontal.webp", formats: ["PNG", "SVG"] },
-    { file: "logo-vertical.webp", formats: ["PNG", "SVG"] },
-    { file: "logo-icon.webp", formats: ["PNG", "SVG"] },
-  ],
-  keyArt: [
-    { file: "key-art-main.webp", resolution: "3840x2160" },
-    { file: "key-art-vertical.webp", resolution: "2160x3840" },
-    { file: "key-art-capsule.webp", resolution: "616x353" },
-  ],
-  screenshots: [
-    { file: "screenshot-01.jpg" },
-    { file: "screenshot-02.jpg" },
-    { file: "screenshot-03.jpg" },
-    { file: "screenshot-04.jpg" },
-    { file: "screenshot-05.jpg" },
-    { file: "screenshot-06.jpg" },
-    { file: "screenshot-07.jpg" },
-    { file: "screenshot-08.jpg" },
-    { file: "screenshot-09.jpg" },
-    { file: "screenshot-10.jpg" },
-    { file: "screenshot-11.jpg" },
-  ],
+  screenshots: screenshotDimensions.map((_, index) => ({
+    file: `screenshot-${String(index + 1).padStart(2, "0")}.jpg`,
+  })),
   trailers: [
     {
-      file: "trailer-announce.mp4",
+      file: "trailer.mp4",
       duration: "1:47",
       resolution: "1920x1080",
     },
-    {
-      file: "trailer-gameplay.mp4",
-      duration: "0:52",
-      resolution: "1920x1080",
-    },
   ],
-  conceptArt: [
-    { file: "concept-01.webp" },
-    { file: "concept-02.webp" },
-    { file: "concept-03.webp" },
-    { file: "concept-04.webp" },
-    { file: "concept-05.webp" },
-    { file: "concept-06.webp" },
-  ],
+  conceptArt: baseConceptArt.map(({ file }) => ({ file })),
   downloads: {
-    pressKitZip: "/press-kit/the-wrong-guide-press-kit.zip",
-    logoZip: "/press-kit/logos/the-wrong-guide-logos.zip",
-    keyArtZip: "/press-kit/key-art/the-wrong-guide-key-art.zip",
     screenshotsZip: "/press-kit/screenshots/the-wrong-guide-screenshots.zip",
-    trailersZip: "/press-kit/trailers/the-wrong-guide-trailers.zip",
     conceptArtZip: "/press-kit/concept-art/the-wrong-guide-concept-art.zip",
   },
 } as const;
@@ -242,10 +138,12 @@ function pickText<T extends { id: string }>(items: readonly T[], id: string, fal
   return items.find((item) => item.id === id) ?? fallback.find((item) => item.id === id)!;
 }
 
+type AssetText = { name: string; description: string };
+
 /**
  * Returns the full game config with all user-facing texts in the
  * requested locale. Falls back to English for unknown locales.
- * Works on both server and client components.
+ * Call this from server components and pass the needed slices to client components.
  */
 export function getGameConfig(locale: string) {
   const content = getLocaleContent(locale);
@@ -265,101 +163,79 @@ export function getGameConfig(locale: string) {
     ...pickText(content.news, base.id, enContent.news),
   }));
 
-  const mediaItems = baseMediaItems.map((base) => ({
+  const mediaCaptions = content.mediaCaptions as Record<
+    string,
+    { alt: string; caption: string } | undefined
+  >;
+  const screenshotMediaItems = baseScreenshots.map((base) => ({
     ...base,
-    ...(content.mediaCaptions[base.id] ?? enContent.mediaCaptions[base.id]),
+    ...(mediaCaptions[base.id] ?? { alt: `Screenshot ${base.id}`, caption: `Screenshot ${base.id}` }),
   }));
+
+  const conceptCaptions = content.pressKit.conceptCaptions as Record<string, string | undefined>;
+  const conceptCaptionsEn = enContent.pressKit.conceptCaptions as Record<string, string | undefined>;
+  const conceptMediaItems = baseConceptArt.map((base, index) => {
+    const caption =
+      conceptCaptions[base.file] ?? conceptCaptionsEn[base.file] ?? "Concept art";
+    return {
+      id: `ca-${index + 1}`,
+      type: "image" as const,
+      src: `/images/concept-art/${base.file}`,
+      thumbnail: `/images/concept-art/${base.file}`,
+      width: base.width,
+      height: base.height,
+      alt: caption,
+      caption,
+    };
+  });
+
+  const mediaItems = [...screenshotMediaItems, ...conceptMediaItems];
 
   const pressKitText = content.pressKit;
   const pressKitTextEn = enContent.pressKit;
-
-  const withAssetText = <T extends { file: string }>(items: readonly T[]) =>
-    items.map((item) => ({
-      ...item,
-      ...(pressKitText.assets[item.file] ?? pressKitTextEn.assets[item.file]),
-    }));
+  const assets = pressKitText.assets as Record<string, AssetText | undefined>;
+  const assetsEn = pressKitTextEn.assets as Record<string, AssetText | undefined>;
+  const screenshotCaptions = pressKitText.screenshotCaptions as Record<string, string | undefined>;
+  const screenshotCaptionsEn = pressKitTextEn.screenshotCaptions as Record<string, string | undefined>;
 
   const pressKit = {
-    logos: withAssetText(basePressKit.logos),
-    keyArt: withAssetText(basePressKit.keyArt),
     screenshots: basePressKit.screenshots.map((item) => ({
       ...item,
-      caption:
-        pressKitText.screenshotCaptions[item.file] ??
-        pressKitTextEn.screenshotCaptions[item.file],
+      caption: screenshotCaptions[item.file] ?? screenshotCaptionsEn[item.file] ?? item.file,
     })),
-    trailers: withAssetText(basePressKit.trailers),
+    trailers: basePressKit.trailers.map((item) => ({
+      ...item,
+      ...(assets[item.file] ??
+        assets["trailer-announce.mp4"] ??
+        assetsEn["trailer-announce.mp4"] ?? {
+          name: "Official Trailer",
+          description: "Official reveal trailer",
+        }),
+    })),
     conceptArt: basePressKit.conceptArt.map((item) => ({
       ...item,
-      caption:
-        pressKitText.conceptCaptions[item.file] ??
-        pressKitTextEn.conceptCaptions[item.file],
+      caption: conceptCaptions[item.file] ?? conceptCaptionsEn[item.file] ?? item.file,
     })),
     downloads: basePressKit.downloads,
   };
 
   return {
-    title: "The Wrong Guide",
+    ...siteConfig,
 
     shortDescription: content.shortDescription,
     longDescription: content.longDescription,
     genre: content.genre,
 
-    developer: "BMS Studio",
-    publisher: "Sourena Games",
-
-    platforms: ["Steam (Windows)"],
     releaseStatus: content.releaseStatus,
-    releaseDate: "2027",
-    price: "$7.99",
-
-    steamUrl: "https://store.steampowered.com",
-    steamAppId: "[STEAM APP ID]",
-
-    trailerUrl: "/videos/trailer.mp4",
-    trailerPoster: "/images/trailer-poster.webp",
-
-    pressEmail: "mrsyntax22@gmail.com",
-    // businessEmail: "business@[DOMAIN].com",
-
-    social: {
-      steam: "https://store.steampowered.com/app/[STEAM APP ID]",
-      // youtube: "[YOUTUBE CHANNEL URL]",
-      // twitter: "[TWITTER/X URL]",
-      discord: "https://discord.gg/tzygHRbmD",
-      telegram: "https://t.me/TheBMSstudio",
-    },
-
-    ageRating: "Mature 17+",
     languages: content.languages,
 
-    systemRequirements: {
-      minimum: {
-        os: "Windows 10 64-bit",
-        processor: "Intel Core i5-6400 / AMD Ryzen 3 1200",
-        memory: "8 GB RAM",
-        graphics: "NVIDIA GTX 970 / AMD RX 570 (4GB VRAM)",
-        directX: "Version 11",
-        storage: "15 GB available space",
-        notes: "SSD recommended",
-      },
-      recommended: {
-        os: "Windows 10/11 64-bit",
-        processor: "Intel Core i7-8700K / AMD Ryzen 7 3700X",
-        memory: "16 GB RAM",
-        graphics: "NVIDIA RTX 2070 / AMD RX 6700 XT (8GB VRAM)",
-        directX: "Version 12",
-        storage: "15 GB available space",
-        notes: "SSD required",
-      },
-    },
     features,
     locations,
     coreDesign: content.coreDesign,
     moods: content.moods,
     steamFeatures: content.steamFeatures,
     news,
-    categoryLabels: content.categoryLabels,
+    categoryLabels: content.categoryLabels as Record<string, string>,
     faq: content.faq,
     mediaItems,
     pressKit,
@@ -367,7 +243,7 @@ export function getGameConfig(locale: string) {
   };
 }
 
-/** Default (English) config — keeps existing `gameConfig` imports working. */
+/** Default (English) config for server-side metadata and sitemap generation. */
 export const gameConfig = getGameConfig("en");
 
 export type GameConfig = typeof gameConfig;

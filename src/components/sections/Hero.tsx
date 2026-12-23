@@ -1,19 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui";
-import { gameConfig } from "@/config/game";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Play, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
-interface HeroProps {
-  locale: string;
-}
-
-export function Hero({ locale: _locale }: HeroProps) {
+export function Hero() {
   const [showContent, setShowContent] = useState(false);
   const t = useTranslations("hero");
   const footerT = useTranslations("footer");
@@ -67,7 +62,7 @@ export function Hero({ locale: _locale }: HeroProps) {
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-labelledby="hero-title">
       <div className="absolute inset-0 z-0" aria-hidden="true">
         <Image
-          src="/images/screenshots/screenshot-02.webp"
+          src="/images/screenshots/screenshot-02.jpg"
           alt="the-wrong-guide-background"
           fill
           priority
@@ -79,7 +74,7 @@ export function Hero({ locale: _locale }: HeroProps) {
           aria-hidden="true"
         />
         <div className="absolute inset-0 bg-linear-to-b from-bg-primary/60 via-bg-primary/30 to-bg-primary/80" />
-        <div className="absolute inset-0 bg-[radial-linear(ellipse_at_center,_transparent_40%,#030303_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_40%,#030303_100%)]" />
       </div>
 
       <div className="absolute inset-0 z-10 pointer-events-none opacity-3" aria-hidden="true">
@@ -134,15 +129,15 @@ export function Hero({ locale: _locale }: HeroProps) {
             role="group"
             aria-label="Primary actions"
           >
-            <Link href={gameConfig.steamUrl} target="_blank" rel="noopener noreferrer">
-              <Button variant="primary" size="xl" className="w-full sm:w-auto min-w-[280px] cursor-pointer" aria-label={`Wishlist ${gameConfig.title} on Steam`}>
+            <a href={siteConfig.steamUrl} target="_blank" rel="noopener noreferrer">
+              <Button variant="primary" size="xl" className="w-full sm:w-auto min-w-[280px] cursor-pointer" aria-label={`Wishlist ${siteConfig.title} on Steam`}>
                 <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
                 </svg>
                 {t("wishlist")}
                 <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
               </Button>
-            </Link>
+            </a>
 
             <Button
               variant="secondary"

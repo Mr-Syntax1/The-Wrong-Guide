@@ -1,18 +1,14 @@
 import { Metadata } from "next";
 import { Media } from "@/components/sections";
 import { Link } from "@/i18n/navigation";
+import { getGameConfig } from "@/config/game";
 import { pageMetadata } from "@/config/seo";
-import { routing } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
 
 export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ locale: string }>;
-}
-
-export async function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -29,14 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MediaPage({ params }: Props) {
-  const { locale: _locale } = await params;
-  const mediaT = await getTranslations({ locale: _locale, namespace: "media" });
+  const { locale } = await params;
+  const mediaT = await getTranslations({ locale, namespace: "media" });
+  const gameConfig = getGameConfig(locale);
 
   return (
     <>
       <div className="mt-24">
         <h1 className="sr-only">{mediaT("heading")}</h1>
-        <Media locale={_locale} />
+        <Media mediaItems={gameConfig.mediaItems} />
         <section className="py-16" aria-labelledby="cta-heading">
           <div className="container-custom text-center">
             <h2 id="cta-heading" className="font-display font-bold text-3xl md:text-4xl text-fg-primary mb-6">

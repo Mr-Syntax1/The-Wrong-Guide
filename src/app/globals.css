@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -24,10 +23,10 @@
   --color-border-secondary: #404040;
   --color-border-focus: #dc2626;
 
-  --font-display: 'Space Grotesk', 'Geist', system-ui, sans-serif;
-  --font-body: 'Geist', 'Inter', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
-  --font-ui: 'Geist', system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-geist-sans), system-ui, sans-serif;
+  --font-body: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-ui: var(--font-geist-sans), system-ui, sans-serif;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -191,122 +190,11 @@
     z-index: 100;
   }
 
-  .glitch-text {
-    position: relative;
-    display: inline-block;
-  }
-
-  .glitch-text::before,
-  .glitch-text::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    clip-path: inset(0 0 0 0);
-  }
-
-  .glitch-text::before {
-    color: #dc2626;
-    animation: glitch-1 2s infinite linear alternate-reverse;
-  }
-
-  .glitch-text::after {
-    color: #f59e0b;
-    animation: glitch-2 2s infinite linear alternate-reverse;
-  }
-
-  @keyframes glitch-1 {
-    0% {
-      clip-path: inset(10% 0 80% 0);
-      transform: translate(-1px, 0);
-    }
-
-    20% {
-      clip-path: inset(40% 0 30% 0);
-      transform: translate(1px, 0);
-    }
-
-    40% {
-      clip-path: inset(60% 0 20% 0);
-      transform: translate(-1px, 0);
-    }
-
-    60% {
-      clip-path: inset(20% 0 50% 0);
-      transform: translate(1px, 0);
-    }
-
-    80% {
-      clip-path: inset(70% 0 10% 0);
-      transform: translate(-1px, 0);
-    }
-
-    100% {
-      clip-path: inset(5% 0 90% 0);
-      transform: translate(1px, 0);
-    }
-  }
-
-  @keyframes glitch-2 {
-    0% {
-      clip-path: inset(80% 0 10% 0);
-      transform: translate(1px, 0);
-    }
-
-    20% {
-      clip-path: inset(30% 0 40% 0);
-      transform: translate(-1px, 0);
-    }
-
-    40% {
-      clip-path: inset(20% 0 60% 0);
-      transform: translate(1px, 0);
-    }
-
-    60% {
-      clip-path: inset(50% 0 20% 0);
-      transform: translate(1px, 0);
-    }
-
-    80% {
-      clip-path: inset(10% 0 70% 0);
-      transform: translate(-1px, 0);
-    }
-
-    100% {
-      clip-path: inset(90% 0 5% 0);
-      transform: translate(-1px, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-
-    .glitch-text::before,
-    .glitch-text::after {
-      animation: none;
-      clip-path: inset(0 0 0 0);
-      opacity: 0;
-    }
-  }
 }
 
 @layer utilities {
   .animate-fade-in {
     animation: fadeIn var(--transition-normal) ease-out forwards;
-  }
-
-  .animate-slide-up {
-    animation: slideUp var(--transition-slow) ease-out forwards;
-  }
-
-  .animate-slide-down {
-    animation: slideDown var(--transition-slow) ease-out forwards;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn var(--transition-normal) ease-out forwards;
   }
 
   @keyframes fadeIn {
@@ -317,72 +205,5 @@
     to {
       opacity: 1;
     }
-  }
-
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes scaleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  .hover-lift {
-    transition: transform var(--transition-normal), box-shadow var(--transition-normal);
-  }
-
-  .hover-lift:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px -20px rgba(220, 38, 38, 0.2);
-  }
-
-  .focus-visible-ring {
-    @media (prefers-reduced-motion: no-preference) {
-      &:focus-visible {
-        outline: none;
-        ring: 2px;
-        ring-color: #dc2626;
-        ring-offset: 2px;
-        ring-offset-color: #030303;
-      }
-    }
-  }
-
-  [dir="rtl"] .film-grain::before {
-    transform: scaleX(-1);
-  }
-
-  [dir="rtl"] .glitch-text::before,
-  [dir="rtl"] .glitch-text::after {
-    left: auto;
-    right: 0;
   }
 }

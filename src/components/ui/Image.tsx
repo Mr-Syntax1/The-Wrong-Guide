@@ -1,12 +1,15 @@
 "use client";
 
-import { forwardRef, type HTMLAttributes, type ImgHTMLAttributes } from "react";
+import { forwardRef, type ImgHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
-interface ResponsiveImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt"> {
+interface ResponsiveImageProps
+  extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height"> {
   src: string;
   alt: string;
+  width?: number;
+  height?: number;
   fill?: boolean;
   priority?: boolean;
   sizes?: string;
@@ -26,18 +29,14 @@ export const ResponsiveImage = forwardRef<HTMLImageElement, ResponsiveImageProps
       className,
       aspectRatio = "16/9",
       objectFit = "cover",
+      style,
       ...props
     },
     ref
   ) => {
-    const style = {
-      aspectRatio,
-      objectFit,
-    } as React.CSSProperties;
-
     if (fill) {
       return (
-        <div className={cn("relative overflow-hidden", className)} style={{ aspectRatio }}>
+        <div className={cn("relative h-full w-full overflow-hidden", className)}>
           <Image
             ref={ref}
             src={src}
@@ -45,8 +44,8 @@ export const ResponsiveImage = forwardRef<HTMLImageElement, ResponsiveImageProps
             fill
             priority={priority}
             sizes={sizes}
-            className={cn("transition-opacity duration-500", props.className)}
-            style={style}
+            className="object-cover transition-opacity duration-500"
+            style={{ objectFit, ...style }}
             {...props}
           />
         </div>
@@ -61,7 +60,7 @@ export const ResponsiveImage = forwardRef<HTMLImageElement, ResponsiveImageProps
         priority={priority}
         sizes={sizes}
         className={cn("transition-opacity duration-500", className)}
-        style={style}
+        style={{ aspectRatio, objectFit, ...style }}
         {...props}
       />
     );
@@ -69,112 +68,3 @@ export const ResponsiveImage = forwardRef<HTMLImageElement, ResponsiveImageProps
 );
 
 ResponsiveImage.displayName = "ResponsiveImage";
-
-interface PictureProps {
-  srcSet: {
-    src: string;
-    media: string;
-    type?: string;
-  }[];
-  fallback: string;
-  alt: string;
-  className?: string;
-  aspectRatio?: string;
-  objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
-  priority?: boolean;
-  sizes?: string;
-}
-
-export function Picture({
-  srcSet,
-  fallback,
-  alt,
-  className,
-  aspectRatio = "16/9",
-  objectFit = "cover",
-  priority = false,
-  sizes,
-}: PictureProps) {
-  const style = {
-    aspectRatio,
-    objectFit,
-  } as React.CSSProperties;
-
-  return (
-    <picture className={cn("block", className)}>
-      {srcSet.map(({ src, media, type = "image/webp" }, index) => (
-        <source key={index} srcSet={src} media={media} type={type} />
-      ))}
-      <Image
-        src={fallback}
-        alt={alt}
-        priority={priority}
-        sizes={sizes}
-        className={cn("transition-opacity duration-500")}
-        style={style}
-      />
-    </picture>
-  );
-}
-
-interface BlurImageProps extends Omit<ResponsiveImageProps, "priority"> {
-  blurDataURL?: string;
-  placeholder?: "blur" | "empty";
-}
-
-export const BlurImage = forwardRef<HTMLImageElement, BlurImageProps>(
-  (
-    {
-      src,
-      alt,
-      fill = false,
-      blurDataURL,
-      placeholder = "blur",
-      className,
-      aspectRatio = "16/9",
-      objectFit = "cover",
-      ...props
-    },
-    ref
-  ) => {
-    const style = {
-      aspectRatio,
-      objectFit,
-    } as React.CSSProperties;
-
-    if (fill) {
-      return (
-        <div className={cn("relative overflow-hidden", className)} style={{ aspectRatio }}>
-          <Image
-            ref={ref}
-            src={src}
-            alt={alt}
-            fill
-            placeholder={placeholder}
-            blurDataURL={blurDataURL}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className={cn("transition-opacity duration-700", props.className)}
-            style={style}
-            {...props}
-          />
-        </div>
-      );
-    }
-
-    return (
-      <Image
-        ref={ref}
-        src={src}
-        alt={alt}
-        placeholder={placeholder}
-        blurDataURL={blurDataURL}
-        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        className={cn("transition-opacity duration-700", className)}
-        style={style}
-        {...props}
-      />
-    );
-  }
-);
-
-BlurImage.displayName = "BlurImage";

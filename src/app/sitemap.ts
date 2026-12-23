@@ -1,12 +1,10 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { gameConfig } from "@/config/game";
-
-const locales = ["en", "fa", "tr", "ja", "ru"] as const;
-const baseUrl = "https://the-wrong-guide.vercel.app";
-const currentDate = new Date();
+import { canonicalUrl } from "@/config/seo";
+import { routing } from "@/i18n/routing";
 
 const staticPaths = [
-  "",
+  "/",
   "/story",
   "/world",
   "/features",
@@ -19,49 +17,39 @@ const staticPaths = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes: MetadataRoute.Sitemap = [];
+  const lastModified = new Date();
 
-  // Add localized routes
-  for (const locale of locales) {
+  for (const locale of routing.locales) {
     for (const path of staticPaths) {
-      const url = locale === "en" && path === "" 
-        ? baseUrl 
-        : `${baseUrl}/${locale}${path}`;
-      
-      const staticLanguages: Record<string, string> = {};
-      for (const l of locales) {
-        staticLanguages[l] =
-          l === "en" && path === "" ? baseUrl : `${baseUrl}/${l}${path}`;
+      const languages: Record<string, string> = {};
+      for (const alternateLocale of routing.locales) {
+        languages[alternateLocale] = canonicalUrl(alternateLocale, path);
       }
-      staticLanguages["x-default"] = path === "" ? baseUrl : `${baseUrl}${path}`;
+      languages["x-default"] = canonicalUrl(routing.defaultLocale, path);
+
       routes.push({
-        url,
-        lastModified: currentDate,
+        url: canonicalUrl(locale, path),
+        lastModified,
         changeFrequency: "weekly",
-        priority: path === "" ? 1 : 0.8,
-        alternates: {
-          languages: staticLanguages,
-        },
+        priority: path === "/" ? 1 : 0.8,
+        alternates: { languages },
       });
     }
 
-    // News routes (default locale "en" has no prefix with `as-needed`)
     for (const post of gameConfig.news) {
-      const newsPath = (l: string) =>
-        l === "en" ? `/news/${post.slug}` : `/${l}/news/${post.slug}`;
-      const url = `${baseUrl}${newsPath(locale)}`;
-      const newsLanguages: Record<string, string> = {};
-      for (const l of locales) {
-        newsLanguages[l] = `${baseUrl}${newsPath(l)}`;
+      const path = `/news/${post.slug}`;
+      const languages: Record<string, string> = {};
+      for (const alternateLocale of routing.locales) {
+        languages[alternateLocale] = canonicalUrl(alternateLocale, path);
       }
-      newsLanguages["x-default"] = `${baseUrl}${newsPath("en")}`;
+      languages["x-default"] = canonicalUrl(routing.defaultLocale, path);
+
       routes.push({
-        url,
+        url: canonicalUrl(locale, path),
         lastModified: new Date(post.date),
         changeFrequency: "monthly",
         priority: 0.6,
-        alternates: {
-          languages: newsLanguages,
-        },
+        alternates: { languages },
       });
     }
   }

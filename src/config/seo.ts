@@ -6,11 +6,11 @@ export const SITE_URL = "https://the-wrong-guide.vercel.app";
 
 export const SITE_NAME = "The Wrong Guide";
 
-/** Default share image (700x700). Used in Open Graph / Twitter metadata. */
+/** Default share image (1280x720). Used in Open Graph / Twitter metadata. */
 export const OG_IMAGE = {
-  url: "/images/icon-v2.webp",
-  width: 700,
-  height: 700,
+  url: "/images/og-image.webp",
+  width: 1280,
+  height: 720,
   alt: "The Wrong Guide",
 };
 

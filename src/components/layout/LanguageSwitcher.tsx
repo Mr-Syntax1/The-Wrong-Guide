@@ -77,7 +77,7 @@ export function LanguageSwitcher() {
         <ul
           role="listbox"
           aria-label="Available languages"
-          className="absolute right-0 top-full mt-2 w-40 origin-top-right animate-in fade-in-0 zoom-in-95 duration-150 rounded-base bg-bg-secondary border border-border-primary overflow-hidden shadow-lg z-50"
+          className="absolute right-0 top-full mt-2 w-40 origin-top-right animate-fade-in rounded-base bg-bg-secondary border border-border-primary overflow-hidden shadow-lg z-50"
         >
           {locales.map((locale) => (
             <li key={locale.code} role="option" aria-selected={locale.code === currentLocale}>

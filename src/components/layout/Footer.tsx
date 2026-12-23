@@ -1,25 +1,19 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { gameConfig } from "@/config/game";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DiscordIcon, SteamIcon, TelegramIcon } from "../ui/icons";
 
 const socialLinks = [
-  { platform: "Steam", url: "https://store.steampowered.com", label: "Steam", icon: SteamIcon },
-  // { platform: "YouTube", url: gameConfig.social.youtube, label: "YouTube", icon: Video },
-  // { platform: "Twitter", url: gameConfig.social.twitter, label: "Twitter / X", icon: X },
-  { platform: "Discord", url: gameConfig.social.discord, label: "Discord", icon: DiscordIcon },
-  { platform: "Telegram", url: gameConfig.social.telegram, label: "Telegram", icon: TelegramIcon },
-].filter((link) => link.url && !link.url.includes("["));
+  { platform: "Steam", url: siteConfig.social.steam, label: "Steam", icon: SteamIcon },
+  { platform: "Discord", url: siteConfig.social.discord, label: "Discord", icon: DiscordIcon },
+  { platform: "Telegram", url: siteConfig.social.telegram, label: "Telegram", icon: TelegramIcon },
+];
 
-interface FooterProps {
-  locale: string;
-}
-
-export function Footer({ locale: _locale }: FooterProps) {
+export function Footer() {
   const t = useTranslations("footer");
   const currentYear = new Date().getFullYear();
 
@@ -33,16 +27,14 @@ export function Footer({ locale: _locale }: FooterProps) {
     community: [
       { key: "news", href: "/news" },
       { key: "pressKit", href: "/press-kit" },
-      { key: "steam", href: gameConfig.steamUrl, external: true },
+      { key: "steam", href: siteConfig.steamUrl, external: true },
     ],
     legal: [
       { key: "privacy", href: "/privacy" },
       { key: "terms", href: "/terms" },
     ],
     contact: [
-      { label: "General", href: `mailto:${gameConfig.pressEmail}` },
-      // { label: "Press", href: `mailto:${gameConfig.pressEmail}` },
-      // { label: "Business", href: `mailto:${gameConfig.pressEmail}` },
+      { label: "General", href: `mailto:${siteConfig.pressEmail}` },
     ],
   };
 
@@ -51,7 +43,7 @@ export function Footer({ locale: _locale }: FooterProps) {
       <div className="container-custom py-12 md:py-16 lg:py-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-12">
           <div className="lg:col-span-2">
-            <Link href="/" className="font-display font-bold text-2xl md:text-3xl text-fg-primary tracking-tight" aria-label={`${gameConfig.title} - Home`}>
+            <Link href="/" className="font-display font-bold text-2xl md:text-3xl text-fg-primary tracking-tight" aria-label={`${siteConfig.title} - Home`}>
               THE WRONG GUIDE
             </Link>
             <p className="mt-4 text-fg-secondary text-base max-w-xs leading-relaxed">
@@ -101,14 +93,23 @@ export function Footer({ locale: _locale }: FooterProps) {
             <ul className="space-y-3" role="list">
               {footerLinks.community.map((link) => (
                 <li key={link.key}>
-                  <Link
-                    href={link.href}
-                    className="text-fg-secondary hover:text-accent-red transition-colors text-sm"
-                    target={link.external ? "_blank" : undefined}
-                    rel={link.external ? "noopener noreferrer" : undefined}
-                  >
-                    {t(link.key)}
-                  </Link>
+                  {link.external ? (
+                    <a
+                      href={link.href}
+                      className="text-fg-secondary hover:text-accent-red transition-colors text-sm"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t(link.key)}
+                    </a>
+                  ) : (
+                    <Link
+                      href={link.href}
+                      className="text-fg-secondary hover:text-accent-red transition-colors text-sm"
+                    >
+                      {t(link.key)}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -151,7 +152,7 @@ export function Footer({ locale: _locale }: FooterProps) {
         <div className="mt-12 md:mt-16 pt-8 border-t border-border-primary">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-fg-tertiary text-sm">
-              &copy; {currentYear} {gameConfig.title}. {gameConfig.developer} / {gameConfig.publisher}. {t("allRightsReserved")}
+              &copy; {currentYear} {siteConfig.title}. {siteConfig.developer} / {siteConfig.publisher}. {t("allRightsReserved")}
             </p>
             <p className="text-fg-tertiary text-sm font-mono tracking-wider">
               {t("guideIsWrong")}

@@ -53,7 +53,7 @@ export default async function TermsOfService({ params }: Props) {
         </header>
 
         <div className="max-w-3xl mx-auto space-y-16">
-          <section aria-labelledby="intro-heading" className="prose prose-invert max-w-none">
+          <section aria-labelledby="intro-heading" className="max-w-none">
             <p id="intro-heading" className="text-fg-secondary text-base md:text-lg leading-relaxed">
               {t.rich("intro", rich)}
             </p>

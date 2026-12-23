@@ -1,6 +1,4 @@
-import type { GameLocaleContent } from "./game.en";
-
-export const gameLocaleContent: GameLocaleContent = {
+export const gameLocaleContent = {
   shortDescription:
     "A father. A phone call. A guide that was never meant to save him. A psychological horror game about a man trapped in an endless loop, guided by the monster who destroyed his past — where prayer pages hold the keys to his daughter's salvation, and every instruction is a lie.",
 
@@ -348,14 +346,14 @@ Thank you for your patience and support. The Guide is almost ready.`,
       },
     },
     screenshotCaptions: {
-      "screenshot-01.webp": "The Path - First steps into the unknown",
-      "screenshot-02.webp": "The Cabin - Safety or trap?",
-      "screenshot-03.webp": "The Tower - Ascending into fog",
-      "screenshot-04.webp": "Environmental puzzle - Read the signs carefully",
-      "screenshot-05.webp": "The Subterrain - Below the surface",
-      "screenshot-06.webp": "The Guide's instructions - Follow them?",
-      "screenshot-07.webp": "Atmospheric interior - Light and shadow",
-      "screenshot-08.webp": "A moment of wrongness - Something changed",
+      "screenshot-01.jpg": "The Path - First steps into the unknown",
+      "screenshot-02.jpg": "The Cabin - Safety or trap?",
+      "screenshot-03.jpg": "The Tower - Ascending into fog",
+      "screenshot-04.jpg": "Environmental puzzle - Read the signs carefully",
+      "screenshot-05.jpg": "The Subterrain - Below the surface",
+      "screenshot-06.jpg": "The Guide's instructions - Follow them?",
+      "screenshot-07.jpg": "Atmospheric interior - Light and shadow",
+      "screenshot-08.jpg": "A moment of wrongness - Something changed",
     },
     conceptCaptions: {
       "concept-01.webp": "Early Path environment concept",

@@ -46,15 +46,20 @@ export default async function Home({ params }: Props) {
           __html: JSON.stringify(videoGameJsonLd(locale, gameConfig.shortDescription)),
         }}
       />
-      <Hero locale={locale} />
-      <Story locale={locale} />
-      <World locale={locale} />
-      <Features locale={locale} />
-      <Trailer locale={locale} />
-      <Media locale={locale} />
-      <FAQ locale={locale} />
-      <SteamCTA locale={locale} />
-      <News locale={locale} />
+      <Hero />
+      <Story />
+      <World locations={gameConfig.locations} moods={gameConfig.moods} />
+      <Features features={gameConfig.features} coreDesign={gameConfig.coreDesign} />
+      <Trailer />
+      <Media mediaItems={gameConfig.mediaItems} />
+      <FAQ faq={gameConfig.faq} />
+      <SteamCTA
+        steamFeatures={gameConfig.steamFeatures}
+        shortDescription={gameConfig.shortDescription}
+        releaseStatus={gameConfig.releaseStatus}
+        price={gameConfig.price}
+      />
+      <News news={gameConfig.news} categoryLabels={gameConfig.categoryLabels} />
     </>
   );
 }

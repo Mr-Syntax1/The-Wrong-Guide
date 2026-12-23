@@ -2,16 +2,15 @@
 
 import { useState, useEffect, KeyboardEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getGameConfig } from "@/config/game";
+import type { GameConfig } from "@/config/game";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface FAQProps {
-  locale: string;
+  faq: GameConfig["faq"];
 }
 
-export function FAQ({ locale }: FAQProps) {
-  const faq = getGameConfig(locale).faq;
+export function FAQ({ faq }: FAQProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window !== "undefined") {
@@ -67,7 +66,7 @@ export function FAQ({ locale }: FAQProps) {
           </p>
         </header>
 
-        <dl className="max-w-3xl mx-auto space-y-4 mb-20" role="list">
+        <div className="max-w-3xl mx-auto space-y-4 mb-20">
           {faq.map((item, index) => {
             const isOpen = openIndex === index;
             return (
@@ -88,9 +87,9 @@ export function FAQ({ locale }: FAQProps) {
                     aria-expanded={isOpen}
                     aria-controls={`faq-answer-${index}`}
                   >
-                    <dt className="font-display font-semibold text-lg md:text-xl text-fg-primary leading-relaxed pr-8">
+                    <span className="font-display font-semibold text-lg md:text-xl text-fg-primary leading-relaxed pr-8">
                       {item.question}
-                    </dt>
+                    </span>
                     <div className="shrink-0" aria-hidden="true">
                       <motion.div
                         animate={{ rotate: isOpen ? 180 : 0 }}
@@ -114,9 +113,9 @@ export function FAQ({ locale }: FAQProps) {
                         transition={{ duration: reducedMotion ? 0 : 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
                         className="overflow-hidden"
                       >
-                        <dd className="px-6 pb-6 text-fg-secondary leading-relaxed text-base md:text-lg border-t border-border-primary">
+                        <div className="px-6 pb-6 text-fg-secondary leading-relaxed text-base md:text-lg border-t border-border-primary">
                           {item.answer}
-                        </dd>
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -124,7 +123,7 @@ export function FAQ({ locale }: FAQProps) {
               </motion.div>
             );
           })}
-        </dl>
+        </div>
       </div>
     </section>
   );

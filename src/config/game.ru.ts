@@ -288,14 +288,14 @@ export const gameLocaleContent: GameLocaleContent = {
       "trailer-gameplay.mp4": { name: "Тизер геймплея", description: "Сырое геймплей-видео" },
     },
     screenshotCaptions: {
-      "screenshot-01.webp": "Тропа — первые шаги в неизвестность",
-      "screenshot-02.webp": "Хижина — безопасность или ловушка?",
-      "screenshot-03.webp": "Башня — восхождение в туман",
-      "screenshot-04.webp": "Экологическая загадка — внимательно читай знаки",
-      "screenshot-05.webp": "Подземелье — под поверхностью",
-      "screenshot-06.webp": "Инструкции Гида — следуй за ними?",
-      "screenshot-07.webp": "Атмосферный интерьер — свет и тень",
-      "screenshot-08.webp": "Момент неправоты — что-то изменилось",
+      "screenshot-01.jpg": "Тропа — первые шаги в неизвестность",
+      "screenshot-02.jpg": "Хижина — безопасность или ловушка?",
+      "screenshot-03.jpg": "Башня — восхождение в туман",
+      "screenshot-04.jpg": "Экологическая загадка — внимательно читай знаки",
+      "screenshot-05.jpg": "Подземелье — под поверхностью",
+      "screenshot-06.jpg": "Инструкции Гида — следуй за ними?",
+      "screenshot-07.jpg": "Атмосферный интерьер — свет и тень",
+      "screenshot-08.jpg": "Момент неправоты — что-то изменилось",
     },
     conceptCaptions: {
       "concept-01.webp": "Ранний концепт окружения Тропы",
@@ -396,4 +396,3 @@ export const gameLocaleContent: GameLocaleContent = {
   },
 };
 
-export type GameLocaleContent = typeof gameLocaleContent;

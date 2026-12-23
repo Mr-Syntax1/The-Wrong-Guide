@@ -1,16 +1,10 @@
-import { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ChevronLeft, ArrowRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-
-export const metadata: Metadata = {
-  title: { absolute: "404 — Page Not Found | The Wrong Guide" },
-  description: "The page you followed the guide to doesn't exist. Or it did, once.",
-  robots: { index: false, follow: false },
-};
+import { getLocale, getTranslations } from "next-intl/server";
 
 export default async function NotFound() {
-  const t = await getTranslations({ locale: "en", namespace: "notFound" });
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "notFound" });
 
   return (
     <main className="min-h-screen bg-bg-primary text-fg-primary flex items-center justify-center relative">
@@ -19,23 +13,15 @@ export default async function NotFound() {
         <div className="absolute inset-0 bg-gradient-to-b from-bg-primary/90 via-bg-primary/50 to-bg-primary/90" />
       </div>
 
-      <div className="absolute inset-0 z-10 pointer-events-none opacity-3" aria-hidden="true">
-        <div className="film-grain" style={{ opacity: 0.05 }} />
-      </div>
-
       <div className="relative z-20 container-custom px-4 md:px-6 lg:px-8 xl:px-12">
         <div className="max-w-2xl mx-auto text-center">
           <div className="mb-8 md:mb-12 min-h-[3rem] flex items-center justify-center">
-            <span className="text-fg-tertiary text-xl font-light tracking-widest uppercase letter-spacing-[0.5em]">
+            <span className="text-fg-tertiary text-xl font-light tracking-widest uppercase">
               THE WRONG GUIDE
             </span>
           </div>
 
-          <h1
-            id="not-found-heading"
-            className="font-display font-bold tracking-tight leading-[1.05] text-7xl md:text-8xl lg:text-9xl xl:text-[9rem] text-fg-primary mb-8"
-            aria-level="1"
-          >
+          <h1 className="font-display font-bold tracking-tight leading-[1.05] text-7xl md:text-8xl lg:text-9xl xl:text-[9rem] text-fg-primary mb-8">
             404
           </h1>
 

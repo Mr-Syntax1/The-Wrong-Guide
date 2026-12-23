@@ -288,14 +288,14 @@ Sabrınız ve destekleriniz için teşekkürler. Rehber neredeyse hazır.`,
       "trailer-gameplay.mp4": { name: "Oynanış Önizlemesi", description: "Ham oynanış kaydı" },
     },
     screenshotCaptions: {
-      "screenshot-01.webp": "Yol - Bilinmeze İlk Adımlar",
-      "screenshot-02.webp": "Kulübe - Güvenlik mi Tuzak mı?",
-      "screenshot-03.webp": "Kule - Sise Tırmanış",
-      "screenshot-04.webp": "Çevresel Bulmaca - İşaretleri Dikkatle Oku",
-      "screenshot-05.webp": "Yeraltı - Yüzeyin Altında",
-      "screenshot-06.webp": "Rehber'in Talimatları - Takip Eder misin?",
-      "screenshot-07.webp": "Atmosferik İç Mekan - Işık ve Gölge",
-      "screenshot-08.webp": "Yanlışlık Anı - Bir Şey Değişti",
+      "screenshot-01.jpg": "Yol - Bilinmeze İlk Adımlar",
+      "screenshot-02.jpg": "Kulübe - Güvenlik mi Tuzak mı?",
+      "screenshot-03.jpg": "Kule - Sise Tırmanış",
+      "screenshot-04.jpg": "Çevresel Bulmaca - İşaretleri Dikkatle Oku",
+      "screenshot-05.jpg": "Yeraltı - Yüzeyin Altında",
+      "screenshot-06.jpg": "Rehber'in Talimatları - Takip Eder misin?",
+      "screenshot-07.jpg": "Atmosferik İç Mekan - Işık ve Gölge",
+      "screenshot-08.jpg": "Yanlışlık Anı - Bir Şey Değişti",
     },
     conceptCaptions: {
       "concept-01.webp": "Erken Yol Ortamı Konsepti",
@@ -396,4 +396,3 @@ Sabrınız ve destekleriniz için teşekkürler. Rehber neredeyse hazır.`,
   },
 };
 
-export type GameLocaleContent = typeof gameLocaleContent;

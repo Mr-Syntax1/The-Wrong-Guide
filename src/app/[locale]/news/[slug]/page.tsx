@@ -6,20 +6,10 @@ import { gameConfig, getGameConfig } from "@/config/game";
 import { SITE_URL, pageMetadata } from "@/config/seo";
 import { cn, formatDate } from "@/lib/utils";
 import { ChevronLeft } from "lucide-react";
-import { Suspense } from "react";
-import NewsArticleSkeleton from "./NewsArticleContent";
 import { getTranslations } from "next-intl/server";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
-}
-
-export default function NewsArticle({ params }: Props) {
-  return (
-    <Suspense fallback={<NewsArticleSkeleton />}>
-      <NewsArticleContent params={params} />
-    </Suspense>
-  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -49,7 +39,7 @@ export async function generateStaticParams() {
   return gameConfig.news.map((post) => ({ slug: post.slug }));
 }
 
-async function NewsArticleContent({ params }: Props) {
+export default async function NewsArticle({ params }: Props) {
   const { locale, slug } = await params;
   const post = getGameConfig(locale).news.find((p) => p.slug === slug);
   const t = await getTranslations({ locale, namespace: "common" });
@@ -106,14 +96,14 @@ async function NewsArticleContent({ params }: Props) {
                 src={post.image}
                 alt={post.title}
                 fill
-                sizes="100vw"
+                sizes="(max-width: 768px) 100vw, 768px"
                 className="object-cover"
                 style={{ filter: "brightness(0.8) contrast(1.1) saturate(0.8)" }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/60 via-transparent to-transparent" />
             </div>
 
-            <div className="prose prose-invert max-w-none space-y-8 text-fg-secondary leading-relaxed">
+            <div className="space-y-8 text-fg-secondary leading-relaxed">
               <p className="text-lg text-fg-primary font-medium">{post.excerpt}</p>
               <div className="whitespace-pre-wrap text-base">
                 {post.content || `

@@ -102,10 +102,6 @@ export function Lightbox({ isOpen, onClose, items, initialIndex }: LightboxProps
     setPan({ x: 0, y: 0 });
   }, []);
 
-  const rotateImage = useCallback(() => {
-    // Rotation would require canvas manipulation, simplified for now
-  }, []);
-
   // Reset state when lightbox opens or initialIndex changes
   useEffect(() => {
     if (isOpen) {
@@ -234,7 +230,6 @@ export function Lightbox({ isOpen, onClose, items, initialIndex }: LightboxProps
 
         {currentItem.type === "video" && (
           <video
-            ref={imageRef}
             src={currentItem.src}
             poster={currentItem.thumbnail}
             controls
@@ -285,13 +280,6 @@ export function Lightbox({ isOpen, onClose, items, initialIndex }: LightboxProps
             onClick={resetZoom}
             aria-label="Reset zoom"
             disabled={zoom === 1}
-          >
-            <RotateCcw className="w-5 h-5" aria-hidden="true" />
-          </button>
-          <button
-            className="p-2 text-fg-secondary hover:text-fg-primary transition-colors cursor-pointer"
-            onClick={rotateImage}
-            aria-label="Rotate image"
           >
             <RotateCcw className="w-5 h-5" aria-hidden="true" />
           </button>

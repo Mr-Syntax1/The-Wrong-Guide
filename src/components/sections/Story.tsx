@@ -4,12 +4,8 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import { ResponsiveImage } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { gameConfig } from "@/config/game";
+import { locationImages } from "@/config/site";
 import { useTranslations } from "next-intl";
-
-interface StoryProps {
-  locale: string;
-}
 
 const sectionVariants = {
   hidden: (index: number) => ({
@@ -22,7 +18,7 @@ const sectionVariants = {
   },
 };
 
-export function Story({ locale: _locale }: StoryProps) {
+export function Story() {
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const t = useTranslations("story");
 
@@ -48,7 +44,9 @@ export function Story({ locale: _locale }: StoryProps) {
           {sections.map((section, index) => (
             <motion.div
               key={section.title}
-              ref={(el) => (sectionRefs.current[index] = el)}
+              ref={(el) => {
+                sectionRefs.current[index] = el;
+              }}
               custom={index}
               variants={sectionVariants}
               initial="hidden"
@@ -67,12 +65,11 @@ export function Story({ locale: _locale }: StoryProps) {
                 )}>
                   <div className="relative aspect-[4/5] lg:aspect-[3/4] overflow-hidden rounded-base">
                     <ResponsiveImage
-                      src={gameConfig.locations[index]?.image || `/images/story-${index + 1}.webp`}
+                      src={locationImages[index] ?? locationImages[0]}
                       alt={section.title}
                       fill
-                      priority={index === 0}
                       sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-700 hover:scale-[1.02]"
+                      className="object-cover transition-transform duration-700 hover:scale-[1.02] h-96"
                       style={{
                         filter: "brightness(0.8) contrast(1.12) saturate(0.9)",
                       }}

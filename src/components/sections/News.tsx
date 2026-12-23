@@ -3,26 +3,25 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
-import { ResponsiveImage } from "@/components/ui";
+import { ResponsiveImage, Button } from "@/components/ui";
 import { cn, formatDate } from "@/lib/utils";
-import { getGameConfig } from "@/config/game";
+import type { GameConfig } from "@/config/game";
 import { ChevronRight, ExternalLink, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui";
 import { useTranslations } from "next-intl";
 
 const categoryIds = ["All", "Announcement", "Trailer", "Development", "Business"];
 
 interface NewsProps {
-  locale: string;
+  news: GameConfig["news"];
+  categoryLabels: Record<string, string>;
 }
 
-export function News({ locale }: NewsProps) {
+export function News({ news, categoryLabels }: NewsProps) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [displayCount, setDisplayCount] = useState(3);
   const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations("news");
   const commonT = useTranslations("common");
-  const { news, categoryLabels } = getGameConfig(locale);
 
   const filteredNews = activeCategory === "All"
     ? news

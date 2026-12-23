@@ -4,7 +4,11 @@ import { forwardRef, useState, useRef, useEffect, useCallback, type VideoHTMLAtt
 import { cn } from "@/lib/utils";
 import { Play, Pause, Fullscreen, Volume2, VolumeX, SkipBack, SkipForward } from "lucide-react";
 
-interface VideoPlayerProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>, "controls"> {
+interface VideoPlayerProps
+  extends Omit<
+    VideoHTMLAttributes<HTMLVideoElement>,
+    "controls" | "onPlay" | "onPause" | "onEnded" | "onTimeUpdate" | "onLoadedMetadata"
+  > {
   src: string;
   poster: string;
   title: string;
@@ -12,6 +16,11 @@ interface VideoPlayerProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>, "
   muted?: boolean;
   loop?: boolean;
   className?: string;
+  onPlay?: () => void;
+  onPause?: () => void;
+  onEnded?: () => void;
+  onTimeUpdate?: (currentTime: number) => void;
+  onLoadedMetadata?: (duration: number) => void;
 }
 
 export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(
@@ -39,7 +48,6 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(
     const [progress, setProgress] = useState(0);
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
-    const [isFullscreen, setIsFullscreen] = useState(false);
     const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -76,14 +84,13 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(
 
     const handleFullscreen = useCallback(() => {
       const videoElement = getVideoElement();
-      if (videoElement) {
-        if (!isFullscreen) {
-          videoElement.requestFullscreen?.();
-        } else {
-          document.exitFullscreen?.();
-        }
+      if (!videoElement) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else {
+        videoElement.requestFullscreen?.();
       }
-    }, [getVideoElement, isFullscreen]);
+    }, [getVideoElement]);
 
     const handleTimeUpdate = useCallback(() => {
       const videoElement = getVideoElement();
@@ -282,7 +289,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(
             <button
               className="p-2 text-fg-primary hover:text-accent-red transition-colors ml-auto"
               onClick={handleFullscreen}
-              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              aria-label="Toggle fullscreen"
             >
               <Fullscreen className="w-5 h-5" aria-hidden="true" />
             </button>

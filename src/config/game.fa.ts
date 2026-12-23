@@ -342,14 +342,14 @@ export const gameLocaleContent: GameLocaleContent = {
       },
     },
     screenshotCaptions: {
-      "screenshot-01.webp": "مسیر - اولین قدم‌ها به ناشناخته",
-      "screenshot-02.webp": "کلبه - امنیت یا تله؟",
-      "screenshot-03.webp": "برج - صعود در مه",
-      "screenshot-04.webp": "معمای محیطی - نشانه‌ها را با دقت بخوان",
-      "screenshot-05.webp": "زیرزمین - زیر سطح",
-      "screenshot-06.webp": "دستورهای راهنما - دنبالشان کنی؟",
-      "screenshot-07.webp": "فضای داخلی جوی - نور و سایه",
-      "screenshot-08.webp": "لحظه‌ای از نادرستی - چیزی تغییر کرد",
+      "screenshot-01.jpg": "مسیر - اولین قدم‌ها به ناشناخته",
+      "screenshot-02.jpg": "کلبه - امنیت یا تله؟",
+      "screenshot-03.jpg": "برج - صعود در مه",
+      "screenshot-04.jpg": "معمای محیطی - نشانه‌ها را با دقت بخوان",
+      "screenshot-05.jpg": "زیرزمین - زیر سطح",
+      "screenshot-06.jpg": "دستورهای راهنما - دنبالشان کنی؟",
+      "screenshot-07.jpg": "فضای داخلی جوی - نور و سایه",
+      "screenshot-08.jpg": "لحظه‌ای از نادرستی - چیزی تغییر کرد",
     },
     conceptCaptions: {
       "concept-01.webp": "کانسپت اولیه محیط مسیر",
@@ -474,4 +474,3 @@ export const gameLocaleContent: GameLocaleContent = {
   },
 };
 
-export type GameLocaleContent = typeof gameLocaleContent;

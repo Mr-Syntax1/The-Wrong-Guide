@@ -4,15 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import { VideoModal } from "@/components/ui/VideoPlayer";
 import { cn } from "@/lib/utils";
-import { gameConfig } from "@/config/game";
+import { siteConfig } from "@/config/site";
 import { Play, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-interface TrailerProps {
-  locale: string;
-}
-
-export function Trailer({ locale: _locale }: TrailerProps) {
+export function Trailer() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations("trailer");
@@ -45,15 +41,14 @@ export function Trailer({ locale: _locale }: TrailerProps) {
           <div className="relative aspect-video overflow-hidden rounded-base bg-bg-tertiary">
             <div className="absolute inset-0">
               <Image
-                src={gameConfig.trailerPoster}
-                alt={`${gameConfig.title} - Official Trailer`}
+                src={siteConfig.trailerPoster}
+                alt={`${siteConfig.title} - Official Trailer`}
                 fill
-                priority
                 className="object-cover transition-transform duration-700"
                 style={{
                   filter: "brightness(0.4) contrast(1.2) saturate(0.3)",
                 }}
-                sizes="100vw"
+                sizes="(max-width: 1024px) 100vw, 1024px"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/80 via-bg-primary/20 to-transparent" />
             </div>
@@ -62,7 +57,7 @@ export function Trailer({ locale: _locale }: TrailerProps) {
               onClick={handlePlay}
               disabled={isLoading}
               className="absolute inset-0 flex items-center justify-center z-10 transition-opacity duration-300 hover:opacity-100"
-              aria-label={isLoading ? "Loading trailer..." : `Watch ${gameConfig.title} trailer`}
+              aria-label={isLoading ? "Loading trailer..." : `Watch ${siteConfig.title} trailer`}
             >
               <div className={cn(
                 "relative flex items-center justify-center w-20 h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full bg-accent-red/90 backdrop-blur-sm",
@@ -111,9 +106,9 @@ export function Trailer({ locale: _locale }: TrailerProps) {
       <VideoModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        src={gameConfig.trailerUrl}
-        poster={gameConfig.trailerPoster}
-        title={`${gameConfig.title} - Official Trailer`}
+        src={siteConfig.trailerUrl}
+        poster={siteConfig.trailerPoster}
+        title={`${siteConfig.title} - Official Trailer`}
         autoPlay
       />
     </section>

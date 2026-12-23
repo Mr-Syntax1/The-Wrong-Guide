@@ -1,26 +1,28 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui";
-import { getGameConfig } from "@/config/game";
+import { siteConfig } from "@/config/site";
+import type { GameConfig } from "@/config/game";
 import { ArrowRight, Check, Download, Monitor, WifiOff, User, Shield } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 const featureIcons = [User, WifiOff, Monitor, Shield, Download, Check];
 
 interface SteamCTAProps {
-  locale: string;
+  steamFeatures: GameConfig["steamFeatures"];
+  shortDescription: string;
+  releaseStatus: string;
+  price: string;
 }
 
-export function SteamCTA({ locale }: SteamCTAProps) {
+export function SteamCTA({ steamFeatures, shortDescription, releaseStatus, price }: SteamCTAProps) {
   const t = useTranslations("steamCta");
-  const gameConfig = getGameConfig(locale);
-  const features = gameConfig.steamFeatures.map((feature, index) => ({
+  const features = steamFeatures.map((feature, index) => ({
     ...feature,
     icon: featureIcons[index] ?? Check,
   }));
-  const isReleased = gameConfig.releaseStatus === "Released" || gameConfig.releaseStatus === "Available Now";
+  const isReleased = releaseStatus === "Released" || releaseStatus === "Available Now";
 
   return (
     <section id="steam" className="relative" aria-labelledby="steam-heading">
@@ -46,22 +48,22 @@ export function SteamCTA({ locale }: SteamCTAProps) {
                 </h2>
 
                 <p className="text-fg-secondary text-lg leading-relaxed mb-8 max-w-xl">
-                  {gameConfig.shortDescription} {t("subheading")}
+                  {shortDescription} {t("subheading")}
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-12">
-                  <Link href={gameConfig.steamUrl} target="_blank" rel="noopener noreferrer">
+                  <a href={siteConfig.steamUrl} target="_blank" rel="noopener noreferrer">
                     <Button
                       variant="primary"
                       size="xl"
                       className="w-full sm:w-auto min-w-[280px] group cursor-pointer"
-                      aria-label={isReleased ? `Buy ${gameConfig.title} on Steam` : `Wishlist ${gameConfig.title} on Steam`}
+                      aria-label={isReleased ? `Buy ${siteConfig.title} on Steam` : `Wishlist ${siteConfig.title} on Steam`}
                     >
                       <Monitor className="w-6 h-6 mr-2" aria-hidden="true" />
                       {isReleased ? t("buy") : t("wishlist")}
                       <ArrowRight className="w-6 h-6 ml-2 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                     </Button>
-                  </Link>
+                  </a>
 
                   <Button
                     variant="secondary"
@@ -76,17 +78,17 @@ export function SteamCTA({ locale }: SteamCTAProps) {
                 <div className="flex flex-wrap items-center gap-6 text-fg-tertiary text-sm">
                   <span className="font-medium text-fg-secondary">Platform:</span>
                   <span className="flex items-center gap-1">PC (Windows)</span>
-                  {gameConfig.price && !isReleased && (
+                  {price && !isReleased && (
                     <span className="flex items-center gap-1">
                       <span className="px-2 py-0.5 rounded bg-accent-red/10 border border-accent-red/30 text-accent-red font-mono text-xs">
-                        {gameConfig.price}
+                        {price}
                       </span>
                     </span>
                   )}
-                  {gameConfig.releaseDate && gameConfig.releaseDate !== "[RELEASE DATE]" && (
+                  {siteConfig.releaseDate && (
                     <span className="flex items-center gap-1">
                       <span className="px-2 py-0.5 rounded bg-bg-tertiary border border-border-primary font-mono text-xs">
-                        {gameConfig.releaseDate}
+                        {siteConfig.releaseDate}
                       </span>
                     </span>
                   )}
@@ -133,7 +135,7 @@ export function SteamCTA({ locale }: SteamCTAProps) {
         <div className="mt-12 text-center">
           <p className="text-fg-tertiary text-sm">
             By clicking &ldquo;Wishlist on Steam&rdquo; you will be redirected to the Steam store page.
-            {gameConfig.publisher !== "[PUBLISHER NAME]" && ` Published by ${gameConfig.publisher}.`}
+            {siteConfig.publisher && ` Published by ${siteConfig.publisher}.`}
           </p>
         </div>
       </div>
