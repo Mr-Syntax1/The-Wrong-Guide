@@ -6,7 +6,8 @@ export const siteConfig = {
   releaseDate: "2027",
   price: "$7.99",
   steamUrl: "https://store.steampowered.com",
-  trailerUrl: "/videos/trailer.mp4",
+  trailerUrl: "https://www.youtube.com/watch?v=DQ2pCBU4hPg",
+  trailerYoutubeId: "DQ2pCBU4hPg",
   trailerPoster: "/images/icon-v2.webp",
   pressEmail: "mrsyntax22@gmail.com",
   social: {

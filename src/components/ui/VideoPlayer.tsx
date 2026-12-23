@@ -2,7 +2,7 @@
 
 import { forwardRef, useState, useRef, useEffect, useCallback, type VideoHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
-import { Play, Pause, Fullscreen, Volume2, VolumeX, SkipBack, SkipForward } from "lucide-react";
+import { Play, Pause, Fullscreen, Volume2, VolumeX, SkipBack, SkipForward, ExternalLink } from "lucide-react";
 
 interface VideoPlayerProps
   extends Omit<
@@ -350,15 +350,6 @@ export function VideoModal({ isOpen, onClose, src, poster, title, autoPlay = tru
         <h2 id="video-modal-title" className="sr-only">
           {title}
         </h2>
-        <button
-          className="absolute top-4 right-4 z-50 p-2 rounded-full bg-bg-secondary/80 backdrop-blur-sm text-fg-secondary hover:text-fg-primary hover:bg-bg-tertiary transition-colors cursor-pointer"
-          onClick={onClose}
-          aria-label="Close video"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
         <VideoPlayer
           ref={videoRef}
           src={src}
@@ -367,6 +358,78 @@ export function VideoModal({ isOpen, onClose, src, poster, title, autoPlay = tru
           autoPlay={autoPlay}
           className="w-full h-full rounded-base"
         />
+      </div>
+    </div>
+  );
+}
+
+interface YouTubeModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  videoId: string;
+  title: string;
+  watchUrl: string;
+  watchLabel: string;
+}
+
+export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchLabel }: YouTubeModalProps) {
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    if (isOpen) {
+      document.addEventListener("keydown", handleEscape);
+      document.body.style.overflow = "hidden";
+    }
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const params = new URLSearchParams({
+    autoplay: "1",
+    rel: "0",
+    modestbranding: "1",
+    playsinline: "1",
+  });
+
+  return (
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-bg-primary/95 backdrop-blur-sm"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="youtube-modal-title"
+    >
+      <div className="relative w-full max-w-5xl h-[80vh] max-h-[80vh] m-4 flex flex-col" onClick={(e) => e.stopPropagation()}>
+        <h2 id="youtube-modal-title" className="sr-only">
+          {title}
+        </h2>
+        <div className="relative flex-1 min-h-0 overflow-hidden rounded-base bg-bg-primary">
+          <iframe
+            key={videoId}
+            src={`https://www.youtube.com/embed/${videoId}?${params.toString()}`}
+            title={title}
+            className="absolute inset-0 w-full h-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+        <div className="mt-3 flex justify-end">
+          <a
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-base bg-bg-secondary border border-border-primary text-fg-secondary hover:text-fg-primary hover:border-accent-red/50 transition-colors text-sm font-medium"
+          >
+            {watchLabel}
+            <ExternalLink className="w-4 h-4" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { VideoModal } from "@/components/ui/VideoPlayer";
+import { YouTubeModal } from "@/components/ui/VideoPlayer";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
-import { Play, Loader2 } from "lucide-react";
+import { Play, Loader2, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export function Trailer() {
@@ -82,8 +82,20 @@ export function Trailer() {
 
             <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-fg-tertiary text-sm">
               <span className="font-mono tracking-wider">{t("official")}</span>
-              <span className="font-mono">1:47</span>
+              <span className="font-mono">3:47</span>
             </div>
+          </div>
+
+          <div className="mt-6 flex justify-end">
+            <a
+              href={siteConfig.trailerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-fg-secondary hover:text-accent-red text-sm font-medium transition-colors"
+            >
+              {t("watchOnYouTube")}
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="mt-8 grid md:grid-cols-3 gap-4">
@@ -103,13 +115,13 @@ export function Trailer() {
         </div>
       </div>
 
-      <VideoModal
+      <YouTubeModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        src={siteConfig.trailerUrl}
-        poster={siteConfig.trailerPoster}
+        videoId={siteConfig.trailerYoutubeId}
         title={`${siteConfig.title} - Official Trailer`}
-        autoPlay
+        watchUrl={siteConfig.trailerUrl}
+        watchLabel={t("watchOnYouTube")}
       />
     </section>
   );

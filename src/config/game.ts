@@ -123,7 +123,7 @@ const basePressKit = {
   trailers: [
     {
       file: "trailer.mp4",
-      duration: "1:47",
+      duration: "0:06",
       resolution: "1920x1080",
     },
   ],
