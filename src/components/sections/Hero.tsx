@@ -68,7 +68,7 @@ export function Hero({ locale: _locale }: HeroProps) {
       <div className="absolute inset-0 z-0" aria-hidden="true">
         <Image
           src="/images/screenshots/screenshot-02.webp"
-          alt=""
+          alt="the-wrong-guide-background"
           fill
           priority
           className="object-cover"
