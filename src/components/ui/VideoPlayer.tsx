@@ -429,10 +429,7 @@ function loadYouTubeApi(): Promise<YouTubeNamespace> {
   return youtubeApiPromise;
 }
 
-export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchLabel }: YouTubeModalProps) {
-  const playerContainerRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<YouTubePlayerInstance | null>(null);
-
+export function YouTubeModal({ isOpen, onClose, ...props }: YouTubeModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -447,21 +444,36 @@ export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchL
     };
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  if (!isOpen) return null;
 
+  return <YouTubeModalContent onClose={onClose} {...props} />;
+}
+
+function YouTubeModalContent({
+  onClose,
+  videoId,
+  title,
+  watchUrl,
+  watchLabel,
+}: Omit<YouTubeModalProps, "isOpen">) {
+  const [isPlayerReady, setIsPlayerReady] = useState(false);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<YouTubePlayerInstance | null>(null);
+
+  useEffect(() => {
     let cancelled = false;
     let defaultQualityApplied = false;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const applyDefaultQuality = (player: YouTubePlayerInstance) => {
+      if (defaultQualityApplied) return;
+      defaultQualityApplied = true;
+      player.setPlaybackQualityRange("hd720", "hd720");
+      player.setPlaybackQuality("hd720");
+    };
 
     loadYouTubeApi().then((YT) => {
       if (cancelled || !playerContainerRef.current) return;
-
-      const applyDefaultQuality = (player: YouTubePlayerInstance) => {
-        if (defaultQualityApplied) return;
-        defaultQualityApplied = true;
-        player.setPlaybackQualityRange("hd720", "hd720");
-        player.setPlaybackQuality("hd720");
-      };
 
       playerRef.current = new YT.Player(playerContainerRef.current, {
         videoId,
@@ -475,24 +487,29 @@ export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchL
           onReady: (event) => {
             applyDefaultQuality(event.target);
             event.target.playVideo();
+            setIsPlayerReady(true);
           },
           onStateChange: (event) => {
             if (event.data === 1) {
               applyDefaultQuality(event.target);
+            }
+            if (event.data === 1 || event.data === 3) {
+              setIsPlayerReady(true);
             }
           },
         },
       });
     });
 
+    fallbackTimer = setTimeout(() => setIsPlayerReady(true), 12000);
+
     return () => {
       cancelled = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       playerRef.current?.destroy();
       playerRef.current = null;
     };
-  }, [isOpen, videoId]);
-
-  if (!isOpen) return null;
+  }, [videoId]);
 
   return (
     <div
@@ -508,6 +525,53 @@ export function YouTubeModal({ isOpen, onClose, videoId, title, watchUrl, watchL
         </h2>
         <div className="relative flex-1 min-h-0 overflow-hidden rounded-base bg-bg-primary">
           <div ref={playerContainerRef} className="absolute inset-0 w-full h-full" />
+
+          <div
+            className={cn(
+              "absolute inset-0 z-10 flex flex-col justify-between overflow-hidden rounded-base bg-bg-secondary transition-opacity duration-500",
+              isPlayerReady ? "pointer-events-none opacity-0" : "opacity-100"
+            )}
+            aria-hidden={isPlayerReady}
+          >
+            <div className="flex items-center justify-between p-4 md:p-6">
+              <div className="flex items-center gap-3">
+                <div className="skeleton-shimmer h-9 w-9 rounded-full bg-accent-red/20" />
+                <div className="space-y-2">
+                  <div className="skeleton-shimmer h-3 w-32 rounded md:w-48" />
+                  <div className="skeleton-shimmer h-2 w-20 rounded md:w-28" />
+                </div>
+              </div>
+              <div className="hidden items-center gap-2 rounded-full border border-border-primary bg-bg-primary/60 px-3 py-1.5 sm:flex">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-red" />
+                <span className="font-mono text-[10px] tracking-widest text-fg-tertiary">LOADING STREAM</span>
+              </div>
+            </div>
+
+            <div className="flex flex-1 items-center justify-center">
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-fg-primary/10 bg-bg-tertiary/80 backdrop-blur-sm md:h-24 md:w-24">
+                <div className="absolute inset-0 animate-spin rounded-full border-2 border-accent-red/20 border-t-accent-red" />
+                <Play className="ml-1 h-7 w-7 text-fg-primary/50 md:h-9 md:w-9" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="space-y-3 bg-gradient-to-t from-bg-primary via-bg-primary/70 to-transparent p-4 md:p-6">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-border-primary/60">
+                <div className="skeleton-shimmer h-full w-1/3 rounded-full bg-accent-red/40" />
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="skeleton-shimmer h-8 w-8 rounded-full bg-bg-tertiary" />
+                  <div className="skeleton-shimmer h-8 w-8 rounded-full bg-bg-tertiary" />
+                  <div className="skeleton-shimmer h-2.5 w-16 rounded bg-bg-tertiary" />
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="skeleton-shimmer h-8 w-8 rounded-full bg-bg-tertiary" />
+                  <div className="skeleton-shimmer h-8 w-8 rounded-full bg-bg-tertiary" />
+                  <div className="skeleton-shimmer h-8 w-8 rounded-full bg-bg-tertiary" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         <div className="mt-3 flex justify-end">
           <a

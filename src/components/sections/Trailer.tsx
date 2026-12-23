@@ -5,20 +5,15 @@ import Image from "next/image";
 import { YouTubeModal } from "@/components/ui/VideoPlayer";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
-import { Play, Loader2, ExternalLink } from "lucide-react";
+import { Play, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export function Trailer() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations("trailer");
 
   const handlePlay = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      setIsModalOpen(true);
-    }, 500);
+    setIsModalOpen(true);
   };
 
   return (
@@ -55,21 +50,15 @@ export function Trailer() {
 
             <button
               onClick={handlePlay}
-              disabled={isLoading}
               className="absolute inset-0 flex items-center justify-center z-10 transition-opacity duration-300 hover:opacity-100"
-              aria-label={isLoading ? "Loading trailer..." : `Watch ${siteConfig.title} trailer`}
+              aria-label={`Watch ${siteConfig.title} trailer`}
             >
               <div className={cn(
                 "relative flex items-center justify-center w-20 h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full bg-accent-red/90 backdrop-blur-sm",
                 "hover:bg-accent-red hover:scale-105 transition-all duration-300 cursor-pointer",
-                "border-4 border-fg-primary/20",
-                isLoading && "animate-pulse pointer-events-none"
+                "border-4 border-fg-primary/20"
               )}>
-                {isLoading ? (
-                  <Loader2 className="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-fg-primary animate-spin" aria-hidden="true" />
-                ) : (
-                  <Play className="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-fg-primary ml-1" aria-hidden="true" />
-                )}
+                <Play className="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-fg-primary ml-1" aria-hidden="true" />
               </div>
 
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 text-fg-primary/80 text-sm font-medium">
